@@ -1,0 +1,144 @@
+{% extends 'ventanilla/base.html' %}
+
+{% block title %}Constancia {{ radicado.numero_radicado }} — Ventanilla Única{% endblock %}
+{% block header_title %}Constancia Oficial de Radicación{% endblock %}
+{% block header_subtitle %}Tirilla de recibido con consecutivo inmutable · Ley 594 / Acuerdo AGN 060{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto space-y-5">
+    <!-- Tarjeta oficial de confirmación / tirilla imprimible -->
+    <div class="bg-white rounded-2xl border-2 border-emerald-200 shadow-sm overflow-hidden print:border print:border-slate-400 print:shadow-none print:rounded-none">
+        <!-- Encabezado verde de confirmación -->
+        <div class="bg-emerald-600 text-white px-6 py-5 print:bg-white print:text-slate-900 print:border-b-2 print:border-slate-800">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center text-white text-xl print:hidden">
+                        <i class="fa-solid fa-circle-check"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs uppercase tracking-wider text-emerald-100 font-semibold print:text-slate-600">
+                            Alcaldía Municipal de Mutatá · Ventanilla Única
+                        </p>
+                        <h3 class="text-lg font-bold">Constancia Oficial de Radicación</h3>
+                    </div>
+                </div>
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-xs font-semibold border border-white/25 self-start sm:self-center print:border-slate-400 print:text-slate-800">
+                    <i class="fa-solid fa-lock"></i>
+                    <span>Registro Inmutable</span>
+                </span>
+            </div>
+        </div>
+
+        <!-- Número de radicado prominente -->
+        <div class="bg-emerald-50/70 border-b border-emerald-200 px-6 py-6 text-center print:bg-slate-50 print:border-slate-300">
+            <p class="text-xs font-semibold uppercase tracking-widest text-emerald-800 mb-1.5 print:text-slate-600">
+                Número Único de Radicado
+            </p>
+            <p class="font-mono text-3xl sm:text-4xl font-extrabold tracking-wider text-slate-900 select-all">
+                {{ radicado.numero_radicado }}
+            </p>
+            <p class="text-xs text-slate-600 mt-2">
+                <i class="fa-regular fa-clock mr-1 text-emerald-700 print:text-slate-600"></i>
+                Fecha y hora de radicación (America/Bogota):
+                <strong class="text-slate-900 font-mono">{{ radicado.fecha_radicacion|date:"d/m/Y H:i:s" }}</strong>
+            </p>
+        </div>
+
+        <!-- Detalle del radicado -->
+        <div class="p-6">
+            <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4 text-sm">
+                <div class="border-b border-slate-100 pb-3">
+                    <dt class="text-xs font-semibold uppercase tracking-wider text-slate-500">Tipo Documental</dt>
+                    <dd class="mt-1 font-semibold text-slate-900">
+                        <span class="font-mono text-xs bg-slate-100 border border-slate-200 px-1.5 py-0.5 rounded mr-1">{{ radicado.tipo_documento.prefijo }}</span>
+                        {{ radicado.tipo_documento.nombre }}
+                    </dd>
+                </div>
+
+                <div class="border-b border-slate-100 pb-3">
+                    <dt class="text-xs font-semibold uppercase tracking-wider text-slate-500">Dependencia Destino</dt>
+                    <dd class="mt-1 font-semibold text-slate-900">{{ radicado.dependencia_destino.nombre }}</dd>
+                </div>
+
+                <div class="border-b border-slate-100 pb-3">
+                    <dt class="text-xs font-semibold uppercase tracking-wider text-slate-500">Remitente</dt>
+                    <dd class="mt-1 font-medium text-slate-900">{{ radicado.remitente }}</dd>
+                </div>
+
+                <div class="border-b border-slate-100 pb-3">
+                    <dt class="text-xs font-semibold uppercase tracking-wider text-slate-500">Funcionario Receptor</dt>
+                    <dd class="mt-1 font-medium text-slate-900">
+                        {{ radicado.usuario_radicador.get_full_name|default:radicado.usuario_radicador.username }}
+                        {% if radicado.usuario_radicador.cargo %}
+                            <span class="block text-xs text-slate-500">{{ radicado.usuario_radicador.cargo }}</span>
+                        {% endif %}
+                    </dd>
+                </div>
+
+                <div class="sm:col-span-2 border-b border-slate-100 pb-3">
+                    <dt class="text-xs font-semibold uppercase tracking-wider text-slate-500">Asunto</dt>
+                    <dd class="mt-1 text-slate-800 whitespace-pre-line">{{ radicado.asunto }}</dd>
+                </div>
+
+                <div class="sm:col-span-2">
+                    <dt class="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                        Fecha Límite de Respuesta (Ley 1755 de 2015)
+                    </dt>
+                    <dd class="mt-1.5">
+                        {% if radicado.fecha_limite_respuesta %}
+                            <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900 font-semibold print:bg-white print:border-slate-400 print:text-slate-900">
+                                <i class="fa-regular fa-calendar-check text-emerald-600 print:text-slate-700"></i>
+                                <span>{{ radicado.fecha_limite_respuesta|date:"d/m/Y" }}</span>
+                                <span class="text-xs font-normal text-emerald-700 print:text-slate-600">
+                                    ({{ radicado.tipo_documento.dias_habiles_plazo }} días hábiles)
+                                </span>
+                            </span>
+                        {% else %}
+                            <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-blue-50 border border-blue-200 text-blue-900 font-semibold print:bg-white print:border-slate-400 print:text-slate-900">
+                                <i class="fa-solid fa-circle-info text-blue-600 print:text-slate-700"></i>
+                                <span>Sin plazo legal obligatorio</span>
+                            </span>
+                        {% endif %}
+                    </dd>
+                </div>
+            </dl>
+
+            <!-- Pie legal de la tirilla -->
+            <div class="mt-6 pt-4 border-t border-dashed border-slate-300 text-xs text-slate-500 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                <span>Conserve este número de radicado para consultar el estado de su trámite.</span>
+                <span class="font-mono">Alcaldía de Mutatá · Antioquia</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Barra de acciones rápidas (oculta al imprimir) -->
+    <div class="flex flex-wrap items-center justify-between gap-3 print:hidden">
+        <button type="button"
+                onclick="window.print()"
+                class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-slate-900 text-sm font-semibold text-white shadow-sm hover:bg-slate-800 transition">
+            <i class="fa-solid fa-print"></i>
+            <span>Imprimir Tirilla</span>
+        </button>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+            <a href="{% url 'expediente' radicado.numero_radicado %}"
+               class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-slate-300 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50 transition">
+                <i class="fa-solid fa-folder-open text-slate-500"></i>
+                <span>Ver Expediente</span>
+            </a>
+
+            <a href="{% url 'radicar' %}"
+               class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-emerald-600 text-sm font-semibold text-white shadow-sm hover:bg-emerald-700 transition">
+                <i class="fa-solid fa-plus"></i>
+                <span>Radicar otro</span>
+            </a>
+
+            <a href="{% url 'tablero' %}"
+               class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-emerald-600 bg-emerald-50 text-sm font-semibold text-emerald-800 hover:bg-emerald-100 transition">
+                <i class="fa-solid fa-traffic-light"></i>
+                <span>Ver en Tablero</span>
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

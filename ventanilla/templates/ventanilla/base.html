@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Ventanilla Única — Alcaldía de Mutatá{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @media print {
+            body { background: #ffffff !important; }
+        }
+    </style>
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased min-h-screen">
+    <div class="flex min-h-screen">
+        <!-- Barra lateral fija institucional -->
+        <aside class="w-64 bg-slate-900 text-slate-100 flex flex-col fixed inset-y-0 left-0 z-30 shadow-xl print:hidden">
+            <!-- Encabezado institucional -->
+            <div class="px-5 py-5 border-b border-slate-800">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-lg bg-emerald-600/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 shrink-0">
+                        <i class="fa-solid fa-landmark text-lg"></i>
+                    </div>
+                    <div class="leading-tight">
+                        <p class="text-xs uppercase tracking-wider text-emerald-400 font-semibold">Alcaldía de Mutatá</p>
+                        <h1 class="text-sm font-bold text-white">Ventanilla Única</h1>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navegación principal -->
+            <nav class="flex-1 px-3 py-5 space-y-1.5 overflow-y-auto">
+                <p class="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">
+                    Gestión Documental
+                </p>
+
+                <a href="{% url 'radicar' %}"
+                   class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition
+                          {% if request.resolver_match.url_name == 'radicar' or request.resolver_match.url_name == 'constancia' %}
+                              bg-emerald-600 text-white shadow-sm
+                          {% else %}
+                              text-slate-300 hover:bg-slate-800 hover:text-white
+                          {% endif %}">
+                    <i class="fa-solid fa-file-circle-plus w-5 text-center"></i>
+                    <span>Nueva Radicación</span>
+                </a>
+
+                <a href="{% url 'tablero' %}"
+                   class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition
+                          {% if request.resolver_match.url_name == 'tablero' or request.resolver_match.url_name == 'expediente' %}
+                              bg-emerald-600 text-white shadow-sm
+                          {% else %}
+                              text-slate-300 hover:bg-slate-800 hover:text-white
+                          {% endif %}">
+                    <i class="fa-solid fa-traffic-light w-5 text-center"></i>
+                    <span>Tablero y Semáforo</span>
+                </a>
+            </nav>
+
+            <!-- Referencia normativa -->
+            <div class="px-4 py-3 mx-3 mb-3 rounded-lg bg-slate-800/70 border border-slate-700/60 text-[11px] text-slate-400">
+                <div class="flex items-center gap-2 text-slate-300 font-medium mb-1">
+                    <i class="fa-solid fa-scale-balanced text-emerald-400"></i>
+                    <span>Marco Normativo</span>
+                </div>
+                <p>Ley 594/2000 · AGN 060 · Ley 1755/2015</p>
+            </div>
+
+            <!-- Usuario activo y cierre de sesión -->
+            <div class="p-4 border-t border-slate-800 bg-slate-950/50">
+                <div class="flex items-center gap-3 mb-3">
+                    <div class="w-9 h-9 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center text-emerald-400 font-semibold text-sm shrink-0">
+                        <i class="fa-solid fa-user-tie"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <p class="text-sm font-semibold text-white truncate">
+                            {{ request.user.get_full_name|default:request.user.username }}
+                        </p>
+                        <p class="text-xs text-slate-400 truncate">
+                            {{ request.user.cargo|default:'Funcionario Ventanilla' }}
+                        </p>
+                    </div>
+                </div>
+
+                <form method="post" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button type="submit"
+                            class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold
+                                   bg-slate-800 text-slate-200 hover:bg-red-600 hover:text-white border border-slate-700 hover:border-red-600 transition">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                        <span>Cerrar Sesión</span>
+                    </button>
+                </form>
+            </div>
+        </aside>
+
+        <!-- Contenido principal -->
+        <div class="flex-1 ml-64 flex flex-col min-w-0 print:ml-0">
+            <!-- Barra superior blanca -->
+            <header class="bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between sticky top-0 z-20 shadow-sm print:hidden">
+                <div>
+                    <h2 class="text-lg font-bold text-slate-900">
+                        {% block header_title %}Ventanilla Única de Correspondencia{% endblock %}
+                    </h2>
+                    <p class="text-xs text-slate-500">
+                        {% block header_subtitle %}Sistema de radicación, trazabilidad y control de términos legales{% endblock %}
+                    </p>
+                </div>
+
+                <div class="flex items-center gap-3 text-sm text-slate-600 bg-slate-50 border border-slate-200 px-3.5 py-2 rounded-lg">
+                    <i class="fa-regular fa-calendar text-emerald-600"></i>
+                    <span class="capitalize font-medium">{% now "l, j \d\e F \d\e Y" %}</span>
+                    <span class="text-xs text-slate-400 border-l border-slate-300 pl-2">COT</span>
+                </div>
+            </header>
+
+            <!-- Mensajes flash -->
+            {% if messages %}
+            <div class="px-6 pt-4 space-y-2 print:hidden">
+                {% for message in messages %}
+                    <div class="flex items-start gap-3 px-4 py-3 rounded-lg border text-sm shadow-sm
+                        {% if message.tags == 'success' %}
+                            bg-emerald-50 border-emerald-200 text-emerald-800
+                        {% elif message.tags == 'error' %}
+                            bg-red-50 border-red-200 text-red-800
+                        {% elif message.tags == 'warning' %}
+                            bg-amber-50 border-amber-200 text-amber-800
+                        {% else %}
+                            bg-blue-50 border-blue-200 text-blue-800
+                        {% endif %}" role="alert">
+                        <i class="mt-0.5 fa-solid
+                            {% if message.tags == 'success' %}fa-circle-check text-emerald-600
+                            {% elif message.tags == 'error' %}fa-circle-exclamation text-red-600
+                            {% elif message.tags == 'warning' %}fa-triangle-exclamation text-amber-600
+                            {% else %}fa-circle-info text-blue-600{% endif %}"></i>
+                        <span>{{ message }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <!-- Área de contenido -->
+            <main class="flex-1 p-6 print:p-0">
+                {% block content %}{% endblock %}
+            </main>
+        </div>
+    </div>
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

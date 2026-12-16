@@ -1,0 +1,163 @@
+{% extends 'ventanilla/base.html' %}
+
+{% block title %}Nueva Radicación — Ventanilla Única{% endblock %}
+{% block header_title %}Nueva Radicación de Correspondencia{% endblock %}
+{% block header_subtitle %}Registro oficial con consecutivo atómico inmutable y cálculo automático de términos (Ley 1755){% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto">
+    <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <!-- Encabezado de tarjeta -->
+        <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center">
+                    <i class="fa-solid fa-file-signature"></i>
+                </span>
+                <div>
+                    <h3 class="text-sm font-bold text-slate-900">Formulario Único de Radicación</h3>
+                    <p class="text-xs text-slate-500">Todos los campos marcados con <span class="text-red-600 font-semibold">*</span> son obligatorios.</p>
+                </div>
+            </div>
+            <span class="text-xs font-medium text-slate-500 bg-white border border-slate-200 px-2.5 py-1 rounded-md">
+                <i class="fa-solid fa-shield-halved text-emerald-600 mr-1"></i>Consecutivo Inmutable
+            </span>
+        </div>
+
+        <form method="post" action="{% url 'radicar' %}" class="p-6 space-y-5">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+            <div class="rounded-lg border border-red-200 bg-red-50 p-3.5 text-sm text-red-800">
+                {% for error in form.non_field_errors %}
+                    <p><i class="fa-solid fa-circle-exclamation mr-1.5"></i>{{ error }}</p>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <!-- Tipo Documental -->
+                <div>
+                    <label for="{{ form.tipo_documento.id_for_label }}" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                        {{ form.tipo_documento.label }} <span class="text-red-600">*</span>
+                    </label>
+                    {{ form.tipo_documento }}
+                    {% if form.tipo_documento.errors %}
+                        <p class="mt-1 text-xs text-red-600">{{ form.tipo_documento.errors|join:", " }}</p>
+                    {% endif %}
+                </div>
+
+                <!-- Dependencia Destino -->
+                <div>
+                    <label for="{{ form.dependencia_destino.id_for_label }}" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                        {{ form.dependencia_destino.label }} <span class="text-red-600">*</span>
+                    </label>
+                    {{ form.dependencia_destino }}
+                    {% if form.dependencia_destino.errors %}
+                        <p class="mt-1 text-xs text-red-600">{{ form.dependencia_destino.errors|join:", " }}</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Aviso dinámico de plazo normativo -->
+            <div id="plazo-normativo-box"
+                 class="hidden rounded-lg border px-4 py-3 text-sm flex items-center gap-3 transition">
+                <i id="plazo-normativo-icon" class="fa-solid fa-clock text-base"></i>
+                <div>
+                    <p id="plazo-normativo-titulo" class="font-semibold"></p>
+                    <p id="plazo-normativo-detalle" class="text-xs mt-0.5"></p>
+                </div>
+            </div>
+
+            <!-- Remitente -->
+            <div>
+                <label for="{{ form.remitente.id_for_label }}" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                    {{ form.remitente.label }} <span class="text-red-600">*</span>
+                </label>
+                {{ form.remitente }}
+                {% if form.remitente.errors %}
+                    <p class="mt-1 text-xs text-red-600">{{ form.remitente.errors|join:", " }}</p>
+                {% endif %}
+            </div>
+
+            <!-- Asunto -->
+            <div>
+                <label for="{{ form.asunto.id_for_label }}" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                    {{ form.asunto.label }} <span class="text-red-600">*</span>
+                </label>
+                {{ form.asunto }}
+                {% if form.asunto.errors %}
+                    <p class="mt-1 text-xs text-red-600">{{ form.asunto.errors|join:", " }}</p>
+                {% endif %}
+            </div>
+
+            <!-- Nota normativa y acciones -->
+            <div class="pt-4 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <p class="text-xs text-slate-500">
+                    <i class="fa-solid fa-lock text-slate-400 mr-1"></i>
+                    El número de radicado no podrá ser modificado ni eliminado físicamente (Ley 594 / AGN 060).
+                </p>
+
+                <div class="flex items-center gap-3 shrink-0">
+                    <a href="{% url 'tablero' %}"
+                       class="px-4 py-2.5 rounded-lg border border-slate-300 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50 transition">
+                        Cancelar
+                    </a>
+                    <button type="submit"
+                            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-emerald-600 text-sm font-semibold text-white shadow-sm hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:ring-offset-2 transition">
+                        <i class="fa-solid fa-stamp"></i>
+                        <span>Radicar Documento</span>
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+{{ tipos_plazos|json_script:"tipos-plazos-data" }}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    (function () {
+        const dataEl = document.getElementById('tipos-plazos-data');
+        const selectEl = document.getElementById('id_tipo_documento');
+        const boxEl = document.getElementById('plazo-normativo-box');
+        const iconEl = document.getElementById('plazo-normativo-icon');
+        const tituloEl = document.getElementById('plazo-normativo-titulo');
+        const detalleEl = document.getElementById('plazo-normativo-detalle');
+
+        if (!dataEl || !selectEl || !boxEl) return;
+
+        const tiposPlazos = JSON.parse(dataEl.textContent);
+
+        function actualizarPlazo() {
+            const info = tiposPlazos[selectEl.value];
+            if (!info) {
+                boxEl.classList.add('hidden');
+                return;
+            }
+
+            boxEl.classList.remove(
+                'hidden',
+                'bg-emerald-50', 'border-emerald-200', 'text-emerald-900',
+                'bg-blue-50', 'border-blue-200', 'text-blue-900'
+            );
+
+            if (info.dias_habiles > 0) {
+                boxEl.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-900');
+                iconEl.className = 'fa-solid fa-hourglass-half text-emerald-600 text-base';
+                tituloEl.textContent = `Plazo normativo: ${info.dias_habiles} días hábiles (Prefijo ${info.prefijo})`;
+                detalleEl.textContent = 'La fecha límite se calculará automáticamente excluyendo sábados, domingos y días festivos de Colombia (Ley 1755 de 2015).';
+            } else {
+                boxEl.classList.add('bg-blue-50', 'border-blue-200', 'text-blue-900');
+                iconEl.className = 'fa-solid fa-circle-info text-blue-600 text-base';
+                tituloEl.textContent = `Sin plazo legal de respuesta (Prefijo ${info.prefijo})`;
+                detalleEl.textContent = `${info.nombre} no genera fecha límite obligatoria (0 días hábiles).`;
+            }
+        }
+
+        selectEl.addEventListener('change', actualizarPlazo);
+        actualizarPlazo();
+    })();
+</script>
+{% endblock %}
